@@ -1147,11 +1147,11 @@ function renderDetailsPage(id, seasonParam, episodeParam){
         </div>
         ${streamHtml}
         <div class="details-list">
-          ${rating?`<div class="details-list-row">⭐ <b>IMDb:</b> ${safeText(rating)}${String(rating).includes('/')?'':'/10'}</div>`:''}
+          ${rating?`<div class="details-list-row">⭐ <b>IMDb:</b> <span class="dv-rating">${safeText(rating)}${String(rating).includes('/')?'':'/10'}</span></div>`:''}
           ${genre?`<div class="details-list-row">🎬 <b>Genre:</b> ${safeText(genre)}</div>`:''}
-          <div class="details-list-row">🔊 <b>Language:</b> ${safeText(language)}</div>
-          <div class="details-list-row">📺 <b>Quality:</b> ${safeText(quality)}</div>
-          ${release?`<div class="details-list-row">🗓️ <b>Released:</b> ${safeText(release)}</div>`:''}
+          <div class="details-list-row">🔊 <b>Language:</b> <span class="dv-language">${safeText(language)}</span></div>
+          <div class="details-list-row">📺 <b>Quality:</b> <span class="dv-quality">${safeText(quality)}</span></div>
+          ${release?`<div class="details-list-row">🗓️ <b>Released:</b> <span class="dv-year">${safeText(release)}</span></div>`:''}
         </div>
         <h2 class="details-section-title">🎭 Cast</h2>
         <div class="details-cast">${castHtml}</div>

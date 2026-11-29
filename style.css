@@ -983,3 +983,49 @@ html[data-theme="light"] .ab-ott-circle.logo-light{background:linear-gradient(14
 .details-stream-logos .details-stream-logo.logo-dark{background:linear-gradient(145deg,#fff,#e8edf5)}
 .details-stream-logos .details-stream-logo.logo-light{background:linear-gradient(145deg,#1b2233,#0b0f19)}
 html[data-theme="light"] .details-stream-logos .details-stream-logo:not(.logo-dark):not(.logo-light):not(.logo-icon){background:linear-gradient(145deg,#f4f7fb,#e3e9f2);border-color:#cfd7e4}
+
+/* Detail page poster badges: same colours as the Home card badges (outlined style) */
+.details-badge{background:rgba(0,0,0,.58);border:1px solid currentColor;border-radius:3px;color:#fff;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.details-badge.quality{background:rgba(0,0,0,.58);color:#ffd43b;border-color:#ffd43b}
+.details-badge.language{background:rgba(0,0,0,.58);color:#00cfff;border-color:#00cfff}
+.details-badge.type{background:rgba(0,0,0,.58);color:#00e5ff;border-color:#00e5ff}
+
+/* Detail page: SAME colours as Home card badges (status green, language blue, type cyan, quality/rating yellow, year white) */
+.details-status{background:rgba(0,240,200,.08);border:1px solid #00f0c8;color:#00f0c8;border-radius:6px}
+.details-status .status-dot{color:#00f0c8}
+.details-fact-value{display:inline-block;padding:3px 10px;border:1px solid currentColor;border-radius:4px;font-size:13px}
+.details-fact-value.type{color:#00e5ff}
+.details-fact-value.language{color:#00cfff}
+.details-fact-value.quality{color:#ffd43b}
+.details-list .dv-rating,.details-list .dv-quality{color:#ffd43b;font-weight:800}
+.details-list .dv-language{color:#00cfff;font-weight:800}
+.details-list .dv-year{color:#f2f2f2;font-weight:700}
+html[data-theme="light"] .details-fact-value.type{color:#0891b2}
+html[data-theme="light"] .details-fact-value.language{color:#0a6fd8}
+html[data-theme="light"] .details-fact-value.quality,html[data-theme="light"] .details-list .dv-rating,html[data-theme="light"] .details-list .dv-quality{color:#b45309}
+html[data-theme="light"] .details-list .dv-language{color:#0a6fd8}
+html[data-theme="light"] .details-list .dv-year{color:#162033}
+html[data-theme="light"] .details-status{color:#0f766e;border-color:#0f766e;background:rgba(15,118,110,.08)}
+html[data-theme="light"] .details-status .status-dot{color:#0f766e}
+
+/* ===== Detail page uses the HOME colours (dark mode): page #070c15, panels #070c15 + #1b2230 border, inner cards #101722 ===== */
+html:not([data-theme="light"]) .details-page{background:#070c15}
+html:not([data-theme="light"]) .details-topbar{background:#070c15;border-color:#1b2230}
+html:not([data-theme="light"]) .details-shell,
+html:not([data-theme="light"]) .watch-area,
+html:not([data-theme="light"]) .user-download-block{background:#070c15;border:1px solid #1b2230;box-shadow:0 5px 0 #05080f,0 8px 18px #0008}
+html:not([data-theme="light"]) .details-main{background:#070c15;border:1px solid #1b2230}
+html:not([data-theme="light"]) .details-poster{background:#171b22;border-color:#1b2230}
+html:not([data-theme="light"]) .ab-community-vote{background:#0b111c;border-color:#1b2230}
+html:not([data-theme="light"]) .ab-vote-option{background:#101722;border-color:#1b2230}
+html:not([data-theme="light"]) .details-back,
+html:not([data-theme="light"]) .details-btn,
+html:not([data-theme="light"]) .details-cast-card,
+html:not([data-theme="light"]) .season-select,
+html:not([data-theme="light"]) .watch-chip,
+html:not([data-theme="light"]) .watch-ready{background:#101722;border:1px solid #1b2230}
+html:not([data-theme="light"]) .details-btn:hover,
+html:not([data-theme="light"]) .details-back:hover{background:#17202f}
+html:not([data-theme="light"]) .details-cast-card img,
+html:not([data-theme="light"]) .details-cast-placeholder{background:#1b2230}
+html:not([data-theme="light"]) .episode-card{background:#101722;border-color:#1b2230}

@@ -172,3 +172,10 @@ PLATFORM LOGOS REDESIGN (2026-11-27)
   wavve ...) are shown whole with padding on an automatically chosen light/dark background so black or white logos stay visible.
 - Sharper images (TMDB w300 instead of w154). Names wrap to 2 lines instead of "Crunchyroll ...". Works in Dark and Light mode.
 - Same style on Home "WATCH BY OTT", /platforms page and the Detail page. Files: script.js, style.css.
+
+
+DETAIL PAGE BADGE COLOURS (2026-11-27)
+- Poster badges on the Detail page now use the same colours/outlined style as the Home cards:
+  Quality = yellow (#ffd43b), Language = blue (#00cfff), Type = cyan (#00e5ff). File: style.css.
+- (follow-up) Detail page info area also uses the Home colours: status chip green, Type cyan, Language blue, Quality/IMDb yellow, Released white.
+- (follow-up) Detail page background/panels now use the Home colours in dark mode (#070c15, border #1b2230, cards #101722). Light mode unchanged. File: style.css.

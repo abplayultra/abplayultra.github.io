@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070c15">
 
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "3dd04fa6-b119-44f1-b323-d11b3ec7e3ea",
+      safari_web_id: "web.onesignal.auto.0c2e8ce9-0832-4305-9baa-f4eee2871a0e",
+      notifyButton: { enable: true },
+    });
+  });
+</script>
 <script src="/theme.js?v=20261126-refresh-fix1"></script>
 <title>AB PLAY - Movies, Anime, TV Shows & Web Series</title>
 <meta name="description" content="AB PLAY is your ultimate entertainment destination for Movies, Anime, TV Shows and Web Series in Bangla, Hindi and English. Discover trending anime, popular movies, multi-audio content, seasons, episodes and the latest entertainment updates.">
