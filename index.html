@@ -1,8 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://mkvlazekxmbkfmkylnov.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* No-zoom + Desktop-site mode fix: when a phone/tablet opens the page in "Desktop site" mode, force the viewport back to the real screen width so the page does not appear zoomed out. */
+(function(){
+  var m=document.querySelector('meta[name="viewport"]');
+  function fix(){
+    try{
+      var touch=(navigator.maxTouchPoints||0)>0;
+      var sw=Math.min(screen.width||0,screen.height||0)>0?(window.innerWidth>window.innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):0;
+      sw=sw||screen.width;
+      if(m&&touch&&sw&&sw<=900){
+        m.setAttribute('content','width='+sw+', initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+      }
+    }catch(e){}
+  }
+  fix();
+  window.addEventListener('orientationchange',function(){setTimeout(fix,300)});
+  ['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});
+  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+  var last=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-last<300)e.preventDefault();last=n},{passive:false});
+})();
+</script>
+<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overflow-x:hidden}img{max-width:100%}</style>
 <meta name="theme-color" content="#070c15">
 
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -16,18 +40,21 @@
     });
   });
 </script>
-<script src="/theme.js?v=20261126-refresh-fix1"></script>
+<script src="/theme.js?v=20261208-hover2"></script>
 <title>AB PLAY - Movies, Anime, TV Shows & Web Series</title>
 <meta name="description" content="AB PLAY is your ultimate entertainment destination for Movies, Anime, TV Shows and Web Series in Bangla, Hindi and English. Discover trending anime, popular movies, multi-audio content, seasons, episodes and the latest entertainment updates.">
-<link rel="canonical" href="https://animebox1.onrender.com/">
+<link rel="canonical" href="https://abplayultra.bond/">
 <meta property="og:title" content="AB PLAY - Movies, Anime, TV Shows & Web Series">
 <meta property="og:description" content="AB PLAY is your ultimate entertainment destination for Movies, Anime, TV Shows and Web Series in Bangla, Hindi and English. Discover trending anime, popular movies, multi-audio content, seasons, episodes and the latest entertainment updates.">
-<meta property="og:url" content="https://animebox1.onrender.com/">
+<meta property="og:url" content="https://abplayultra.bond/">
 <meta property="og:type" content="website">
 
-<link rel="icon" type="image/png" href="https://cdn.imageurlgenerator.com/uploads/ce68f4a9-a8e6-42f7-9cde-64dd6467ccd1.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
-<link rel="stylesheet" href="/style.css?v=20261126-refresh-fix1">
+<link rel="stylesheet" href="/style.css?v=20261208-abptr2">
 
 <!-- Google Site Verification -->
 <meta name="google-site-verification" content="-TX39Fio2ZJRII7l5FufFgaSEb0cyavKlAhyzqv9zu4" />
@@ -124,7 +151,7 @@
 <script>/* Show the last hero poster/background (blurred) inside the default slider immediately. */
 (function(){try{var h=JSON.parse(localStorage.getItem('animebox_hero_hint_v1')||'null');if(!h)return;var ok=function(u){return typeof u==='string'&&/^https?:\/\//i.test(u)};var s=document.getElementById('heroSlider');if(!s)return;var bg=s.querySelector('.ab-default-hero-bg'),pw=s.querySelector('.ab-default-hero-poster'),u=ok(h.background)?h.background:(ok(h.poster)?h.poster:'');if(bg&&u){var i=new Image();i.onload=function(){bg.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")';s.classList.add('has-hint')};i.src=u}if(pw&&ok(h.poster)){var p=document.createElement('img');p.className='ab-hint-img';p.alt='';p.decoding='async';p.onload=function(){pw.classList.add('has-hint')};p.onerror=function(){p.remove()};p.src=h.poster;pw.insertBefore(p,pw.firstChild)}}catch(e){}})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/supabase-adapter.js?v=20261126-refresh-fix1"></script>
-<script src="/script.js?v=20261126-refresh-fix1" defer></script>
+<script src="/supabase-adapter.js?v=20261208-hover2"></script>
+<script src="/script.js?v=20261208-hover2" defer></script>
 </body>
 </html>
