@@ -1,18 +1,207 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://abplayultra.bond/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
   </url>
-  <!-- Naruto Shippūden (2007) -->
   <url>
-    <loc>https://abplayultra.bond/details/naruto-shipp-den/ab_mx1ikikt_ho9g74t0</loc>
+    <loc>https://abplayultra.bond/details/solo-leveling/ab_mwactwse_i6s1pzgy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png</image:loc>
+      <image:title>Solo Leveling</image:title>
+    </image:image>
   </url>
-  <!-- Ramayana: Rise of a Legend (2026) -->
   <url>
     <loc>https://abplayultra.bond/details/ramayana-rise-of-a-legend/ab_mwadgw4o_p4jja6si</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://pub-69b6234af505413bbeac2bbc8039195c.r2.dev/poster_kihrs41793878275.jpg</image:loc>
+      <image:title>Ramayana: Rise of a Legend</image:title>
+    </image:image>
   </url>
-  <!-- Gopal Bhar (2026) -->
+  <url>
+    <loc>https://abplayultra.bond/details/weak-hero-class-1/ab_mwadxsdp_zdjo7dee</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/hS9VVF5ffTVWNoC9B48QNsZFGy9.jpg</image:loc>
+      <image:title>Weak Hero Class 1</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/naruto-shippuden-the-movie/ab_mwae9rlj_brmyhw8q</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx2472-mYApVxceStn5.png</image:loc>
+      <image:title>Naruto Shippuden the Movie</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/naruto-shippuden/ab_mwaea6kk_hfnqask6</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://iili.io/nka3cWG.jpg</image:loc>
+      <image:title>Naruto: Shippuden</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/death-note-relight-1-visions-of-a-god/ab_mwdirjpy_jjmz3akj</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/hNd4F5MzXcRJ35go07Ozbw3KUw2.jpg</image:loc>
+      <image:title>Death Note Relight 1: Visions of a God</image:title>
+    </image:image>
+  </url>
   <url>
     <loc>https://abplayultra.bond/details/gopal-bhar/ab_mwhndrnd_7i5yc68m</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://img.movielinkapp.com/poster_ing36ae6649a81c6b.jpg</image:loc>
+      <image:title>Gopal Bhar</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/pushpaka-vimanam/ab_mwxnxpxe_zdkx6av4</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/jd5vrm1WnNJ1ifTqajKGEJexzzI.jpg</image:loc>
+      <image:title>Pushpaka Vimanam</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/pushpaka-vimanam/ab_mwxo3mb0_0knumvaw</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/tEFSs0djTqmJdAQDLUClC9InWxd.jpg</image:loc>
+      <image:title>Pushpaka Vimanam</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/bachelor-point/ab_mwxoge31_ec3j8qyb</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/74HMYSjYqdpPROfPCYqr4A4ZUgL.jpg</image:loc>
+      <image:title>Bachelor Point</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/c-i-d/ab_mwyaljzx_cml8l454</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/3UymnlLfLMKxG8OcFhSnAlnhQfZ.jpg</image:loc>
+      <image:title>C.I.D</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/boruto-naruto-next-generations/ab_mx1ikktb_dgs3epqd</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/e0B6i48kxdRkMcK4tR4YNfXGWOc.jpg</image:loc>
+      <image:title>Boruto: Naruto Next Generations</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/naruto-spin-off-rock-lee-his-ninja-pals/ab_mx1ikmr1_vm4o2l7d</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/2OTMpFejspg3fYnRbiuVuLsZtaq.jpg</image:loc>
+      <image:title>NARUTO Spin-Off: Rock Lee &amp; His Ninja Pals</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/naruto-ninku/ab_mx1isjav_kxr0ljzo</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/3vHipCgPqLTZ6apHex7yeTQkpGN.jpg</image:loc>
+      <image:title>NARUTO×NINKU</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/rebuild-of-naruto/ab_mx1iyosg_8dg9udxk</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/tNaL3Tm2TJ9efUupYKJsSGSpaSY.jpg</image:loc>
+      <image:title>Rebuild of Naruto</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/naruto/ab_mxioiwmi_3u92nh0d</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://img.movielinkapp.com/poster_ingfef99d8b745e8c.jpg</image:loc>
+      <image:title>Naruto</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/blue-lock/ab_mxit7onj_hi2mij24</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx137822-U8naszP96vzC.png</image:loc>
+      <image:title>BLUE LOCK</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/blue-lock-season-2/ab_mxithzxm_aj2jk6sj</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx163146-BVZPgyzkqi82.png</image:loc>
+      <image:title>BLUE LOCK Season 2</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/neru/ab_mxitxiy6_o1znk3cl</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://img.movielinkapp.com/poster_inge0f51a0c7496f7.jpg</image:loc>
+      <image:title>Neru</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/animal/ab_mxiuaa5h_7vw3yzug</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/hr9rjR3J0xBBKmlJ4n3gHId9ccx.jpg</image:loc>
+      <image:title>Animal</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/k-g-f-chapter-2/ab_mxiug9vq_zbh7psa2</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/khNVygolU0TxLIDWff5tQlAhZ23.jpg</image:loc>
+      <image:title>K.G.F: Chapter 2</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/jujutsu-kaisen-0/ab_mxiv5d72_10fhhyh5</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx131573-rpl82vDEDRm6.jpg</image:loc>
+      <image:title>JUJUTSU KAISEN 0</image:title>
+    </image:image>
   </url>
 </urlset>
