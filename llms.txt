@@ -1,0 +1,20 @@
+# AB PLAY
+
+> AB PLAY is an entertainment website for Movies, Anime, TV Shows and Web Series in Bangla, Hindi and English. Visitors can browse trending titles, multi-audio content, seasons and episodes, and the latest entertainment updates.
+
+## Main pages
+
+- [Home](https://abplayultra.bond/): Trending and newly added Movies, Anime, TV Shows and Web Series
+- [Sitemap](https://abplayultra.bond/sitemap.xml): Full list of every title's details page, updated automatically when new titles are added
+
+## Title pages
+
+Each title has its own details page at `https://abplayultra.bond/details/<title-slug>/<id>`, showing the poster, type, language, quality, cast and story.
+
+## Content
+
+- Movies
+- Anime
+- TV Shows
+- Web Series
+- Languages: Bangla, Hindi, English
