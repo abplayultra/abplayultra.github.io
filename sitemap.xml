@@ -204,4 +204,13 @@
       <image:title>JUJUTSU KAISEN 0</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://abplayultra.bond/details/avengers-doomsday/ab_mxjxv235_iuojv3li</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/jzPwsojjFStf5lR5Nm07w2hH56G.jpg</image:loc>
+      <image:title>Avengers: Doomsday</image:title>
+    </image:image>
+  </url>
 </urlset>
