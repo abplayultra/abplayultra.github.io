@@ -13,3 +13,12 @@ User Website-এর Details Page-এ আপনার বেছে নেওয�
 Storyline-এর নিচে / Vote-এর আগে / Player-এর উপরে / Player-এর নিচে / Episode-এর উপরে বা নিচে /
 Download-এর উপরে / একদম নিচে।
 অপশন: Style (4 রকম), নিজের রঙ, Button+Link, ×-বন্ধ, মেয়াদ, On/Off, "সব Card"।
+
+MULTI SERVER + ছোট PLAYER (নতুন)
+================================
+- Admin > Seasons & Episodes > Episode "Edit" > "🖥️ Extra Servers" থেকে Server 2, 3… যোগ করুন।
+  Movie হলে Movie/Series Manager > Card Edit > Video URL-এর নিচে একই অংশ আছে।
+- আগের Website URL / Video URL-ই Server 1 থাকে (পুরোনো ডাটা ভাঙবে না)।
+- User site: episode সিলেক্ট করলে Player-এর নিচে Server বাটন আসে; Extra server না থাকলে বাটন দেখায় না।
+- Player ছোট করা হয়েছে (সর্বোচ্চ 820px, 16:9)। বদলাতে style.css-এর শেষে max-width:820px পরিবর্তন করুন।
+- নতুন Admin HTML + এই ZIP দুটোই আপলোড করুন। কোনো SQL লাগবে না।
