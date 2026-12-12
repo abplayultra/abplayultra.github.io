@@ -17,13 +17,9 @@ input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type
 :disabled,.ab-default-card{cursor:url("/ab-pointer.png") 3 2,auto!important}
 }
 
-
-/* Smaller video player + multi-server bar */
-#detailsWatchArea .watch-screen{width:100%;max-width:820px;margin-left:auto;margin-right:auto;aspect-ratio:16/9;min-height:0}
-.ab-server-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;max-width:820px;margin:10px auto 0;box-sizing:border-box}
-.ab-server-label{font-size:12px;font-weight:800;opacity:.8;margin-right:2px}
-.ab-server-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;padding:7px 16px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
-.ab-server-btn:hover{border-color:#8b5cf6}
-.ab-server-btn.active{background:linear-gradient(120deg,#8b5cf6,#ec4899);border-color:transparent;color:#fff}
-[data-theme=light] .ab-server-btn{border-color:rgba(0,0,0,.18);background:rgba(0,0,0,.04)}
-[data-theme=light] .ab-server-btn.active{color:#fff}
+/* ===== Episode Server selector ===== */
+.server-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}
+.server-bar-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-right:2px}
+.server-btn{border:1px solid rgba(255,255,255,.14);background:#252535;color:inherit;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s}
+.server-btn:hover{border-color:rgba(255,255,255,.35)}
+.server-btn.active{background:linear-gradient(120deg,#8b5cf6,#ec4899);border-color:transparent;color:#fff}

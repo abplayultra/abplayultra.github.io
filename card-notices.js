@@ -129,7 +129,6 @@
 
   function place(el, pos) {
     var def = POSITIONS[pos] || POSITIONS.afterActions;
-    if (pos === "belowPlayer" && document.getElementById("abServerBar")) def = ["#abServerBar", "after"];
     var anchor = document.querySelector(".details-page " + def[0]) || document.querySelector(def[0]);
     var page = document.querySelector(".details-page");
     if (!anchor) { if (page) page.appendChild(el); return; }
