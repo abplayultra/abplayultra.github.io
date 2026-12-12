@@ -1,0 +1,15 @@
+CARD NOTICES (নতুন ফিচার)
+=========================
+Admin Panel > "📌 Card Notices" থেকে যেকোনো Card সিলেক্ট করে Notice দিন।
+User Website-এর Details Page-এ আপনার বেছে নেওয়া জায়গায় live দেখাবে।
+
+ডিপ্লয়:
+1) এই ZIP-এর ফাইল হোস্টিংয়ে আপলোড করুন (নতুন: card-notices.js, বদলানো: index.html, 404.html)।
+2) নতুন Admin HTML (AB_PLAY_ADMIN_UPDATED.html) আপলোড করুন।
+3) কোনো SQL চালাতে হবে না। ডাটা settings/cardNotices পাথে যায়।
+   (SECURE.sql চালানো থাকলে শুধু লগইন করা Admin-ই সেভ করতে পারবে, বাকিরা পারবে না।)
+
+কোথায় দেখানো যায়: একদম উপরে / Title-এর নিচে / Watch বাটনের নিচে / Info তালিকার নিচে /
+Storyline-এর নিচে / Vote-এর আগে / Player-এর উপরে / Player-এর নিচে / Episode-এর উপরে বা নিচে /
+Download-এর উপরে / একদম নিচে।
+অপশন: Style (4 রকম), নিজের রঙ, Button+Link, ×-বন্ধ, মেয়াদ, On/Off, "সব Card"।
