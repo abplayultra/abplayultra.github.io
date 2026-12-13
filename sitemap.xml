@@ -231,13 +231,4 @@
       <image:title>Naruto: Shippuden season 1</image:title>
     </image:image>
   </url>
-  <url>
-    <loc>https://abplayultra.bond/details/naruto-shippuden-season-16/ab_mxle7ucv_z09h5sgk</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://ultramoviedrive.com/wp-content/uploads/2026/01/season-2-2.jpg</image:loc>
-      <image:title>Naruto: Shippuden season 16</image:title>
-    </image:image>
-  </url>
 </urlset>
