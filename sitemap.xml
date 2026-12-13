@@ -222,4 +222,13 @@
       <image:title>Vishwanath &amp; Sons</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://abplayultra.bond/details/naruto-shippuden-the-movie-blood-prison/ab_mxldlq33_s9im9t2i</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx10589-VhXWWMm24Dso.jpg</image:loc>
+      <image:title>Naruto Shippuden the Movie: Blood Prison</image:title>
+    </image:image>
+  </url>
 </urlset>
