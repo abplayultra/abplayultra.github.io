@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://abplayultra.bond/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -211,6 +211,15 @@
     <image:image>
       <image:loc>https://img.movielinkapp.com/poster_ing2b9aac08288c8a.jpg</image:loc>
       <image:title>Avengers: Doomsday</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/vishwanath-sons/ab_mxlbxsji_rwxd25qa</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/f5yXF2vBOxZcPxvw1P7kXXqOVFV.jpg</image:loc>
+      <image:title>Vishwanath &amp; Sons</image:title>
     </image:image>
   </url>
 </urlset>
