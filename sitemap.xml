@@ -231,4 +231,13 @@
       <image:title>Naruto: Shippuden season 1</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://abplayultra.bond/details/naruto-shippuden-copy/ab_mxleceu4_agl3mquc</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://iili.io/nka3cWG.jpg</image:loc>
+      <image:title>Naruto: Shippuden (Copy)</image:title>
+    </image:image>
+  </url>
 </urlset>
