@@ -1,4 +1,4 @@
-/* AB PLAY — Card Notices (user site)
+/* ABPLAYULTRA — Card Notices (user site)
  * Admin "Card Notices" panel saves notices to Supabase: settings/cardNotices/{noticeId}
  * { cardId ("all" = every card), title, message, position, style, linkUrl, linkLabel,
  *   dismissible, enabled, expiresAt (ms, 0 = never), updatedAt }

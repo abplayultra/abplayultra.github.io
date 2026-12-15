@@ -23,3 +23,14 @@ input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type
 .server-btn{border:1px solid rgba(255,255,255,.14);background:#252535;color:inherit;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s}
 .server-btn:hover{border-color:rgba(255,255,255,.35)}
 .server-btn.active{background:linear-gradient(120deg,#8b5cf6,#ec4899);border-color:transparent;color:#fff}
+
+/* ===== FIX v1: Back bar always pinned + video player size ===== */
+.details-topbar{position:sticky;top:0;z-index:1000;box-sizing:border-box}
+.details-topbar.ab-pinned{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(1180px,calc(100% - 20px));margin:0}
+.ab-topbar-ph{display:block;height:0;pointer-events:none}
+#detailsWatchArea{scroll-margin-top:76px;box-sizing:border-box;width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
+#detailsWatchArea .watch-screen{width:min(100%,calc((100vh - 140px)*16/9));min-width:0;min-height:0;max-height:none;height:auto;aspect-ratio:16/9;margin:0 auto}
+@media (max-width:700px){
+  .details-topbar.ab-pinned{width:calc(100% - 14px)}
+  #detailsWatchArea .watch-screen{width:100%;aspect-ratio:16/9;min-height:190px}
+}

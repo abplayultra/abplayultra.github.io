@@ -1,6 +1,6 @@
-# AB PLAY
+# ABPLAYULTRA
 
-> AB PLAY is an entertainment website for Movies, Anime, TV Shows and Web Series in Bangla, Hindi and English. Visitors can browse trending titles, multi-audio content, seasons and episodes, and the latest entertainment updates.
+> ABPLAYULTRA is an entertainment website for Movies, Anime, TV Shows and Web Series in Bangla, Hindi and English. Visitors can browse trending titles, multi-audio content, seasons and episodes, and the latest entertainment updates.
 
 ## Main pages
 
