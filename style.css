@@ -44,3 +44,9 @@ input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type
 .ab-watch-foot{margin:10px 0 0;text-align:center;font-size:12px}
 .ab-watch-foot b{color:#10b981}
 @media (max-width:700px){#detailsWatchArea{padding:8px}#detailsWatchArea .watch-screen{width:100%}}
+
+/* ===== Player = block width, oporer block er sathe line match ===== */
+#detailsWatchArea{max-width:1180px;padding:10px 0}
+#detailsWatchArea .watch-head,#detailsWatchArea .ab-watch-foot{padding:0 10px}
+#detailsWatchArea .watch-screen{width:100%;margin:0;border-radius:0}
+@media (max-width:700px){#detailsWatchArea{padding:8px 0}}
