@@ -63,15 +63,3 @@ input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type
 .ab-trailer-head button{flex:none;width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:18px;cursor:pointer}
 .ab-trailer-head button:hover{background:#fff2}
 .ab-trailer iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
-
-/* ABPLAYULTRA: clean common ad slots around the detail-page video player */
-.watch-area .ad-slot,
-.watch-area .adsbygoogle,
-.watch-area .advertisement,
-.watch-area .advert-banner,
-.watch-area .popup-ad,
-.watch-area .popunder-ad,
-.watch-area [class*="ad-container"],
-.watch-area [class*="ads-container"],
-.watch-area [id*="ad-container"],
-.watch-area [id*="ads-container"] { display:none !important; visibility:hidden !important; }
