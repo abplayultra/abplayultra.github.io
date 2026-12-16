@@ -34,3 +34,13 @@ input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type
   .details-topbar.ab-pinned{width:calc(100% - 14px)}
   #detailsWatchArea .watch-screen{width:100%;aspect-ratio:16/9;min-height:190px}
 }
+
+/* ===== Player block: 1578x888 (16:9), vote er niche alada block ===== */
+#abCommunityVote{max-width:1180px;margin:10px auto}
+#detailsWatchArea{max-width:1600px;padding:10px}
+#detailsWatchArea .watch-screen{width:min(100%,1578px,calc((100vh - 140px)*16/9))}
+.ab-watch-brandrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ab-watch-brand{border:1px solid #10b98166;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;color:#34d399}
+.ab-watch-foot{margin:10px 0 0;text-align:center;font-size:12px}
+.ab-watch-foot b{color:#10b981}
+@media (max-width:700px){#detailsWatchArea{padding:8px}#detailsWatchArea .watch-screen{width:100%}}

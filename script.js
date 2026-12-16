@@ -120,12 +120,7 @@ let heroSlides=[],heroIndex=0,heroTimer=null,lastInitialHeroId="",heroContentMap
         <p class="details-story">${safeText(description)}</p>
       </article>
     </div>
-    <section class="watch-area" id="detailsWatchArea">
-      <div class="watch-head">
-        <div><div class="watch-kicker">WATCH ONLINE</div><h2 class="watch-title">${safeText(title)}${year?` (${safeText(year)})`:""}</h2></div>
-        <span class="watch-ready" id="watchReady">● Ready</span>
-      </div>
-      <section class="ab-community-vote" id="abCommunityVote" aria-label="Community vote">
+    <section class="ab-community-vote" id="abCommunityVote" aria-label="Community vote">
         <div class="ab-vote-top">
           <div>
             <div class="ab-vote-kicker">COMMUNITY VOTE</div>
@@ -143,10 +138,18 @@ let heroSlides=[],heroIndex=0,heroTimer=null,lastInitialHeroId="",heroContentMap
         </div>
         <p class="ab-vote-status" id="abVoteStatus" aria-live="polite">একটি অপশন বেছে নিয়ে ভোট দাও।</p>
       </section>
+    <section class="watch-area" id="detailsWatchArea">
+      <div class="watch-head">
+        <div><div class="ab-watch-brandrow"><span class="watch-kicker">WATCH ONLINE</span><span class="ab-watch-brand">● abplayultra.bond</span></div><h2 class="watch-title">${safeText(title)}${year?` (${safeText(year)})`:""}</h2></div>
+        <span class="watch-ready" id="watchReady">● Ready</span>
+      </div>
       <div class="watch-screen">
         <iframe id="adminVideoFrame" src="" title="${safeText(title)} video player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
         <div class="watch-placeholder" id="watchPlaceholder">Admin Panel থেকে Video Player Website / Embed URL এবং episode link যোগ করলে এখানে চালু হবে।</div>
       </div>
+      <p class="ab-watch-foot">অনলাইনে দেখুন <b>Ads ছাড়াই — সম্পূর্ণ ফ্রি</b>, শুধু <strong>abplayultra.bond</strong>-এই ❤️</p>
+    </section>
+    <section class="watch-area ab-episode-area">
       <div class="episode-completion-notice" id="episodeCompletionNotice" style="display:none" role="note"><span class="episode-completion-icon">ℹ️</span><div><strong class="episode-completion-title">Content Update Notice</strong><div class="episode-completion-message" id="episodeCompletionMessage"></div></div></div>
       <div class="server-bar" id="watchServerBar" style="display:none" aria-label="Select server"></div>
       <div class="episode-head"><h3 class="episode-heading">Episodes</h3><select class="season-select" id="watchSeasonSelect" aria-label="Select season"><option value="0">Season 1</option></select></div>
