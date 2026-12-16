@@ -50,3 +50,8 @@ input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type
 #detailsWatchArea .watch-head,#detailsWatchArea .ab-watch-foot{padding:0 10px}
 #detailsWatchArea .watch-screen{width:100%;margin:0;border-radius:0}
 @media (max-width:700px){#detailsWatchArea{padding:8px 0}}
+
+.ab-watch-actions{display:flex;align-items:center;gap:8px}
+.ab-cast-btn{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+.ab-cast-btn:hover{background:#8883}
+.ab-cast-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

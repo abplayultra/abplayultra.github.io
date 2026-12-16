@@ -141,7 +141,7 @@ let heroSlides=[],heroIndex=0,heroTimer=null,lastInitialHeroId="",heroContentMap
     <section class="watch-area" id="detailsWatchArea">
       <div class="watch-head">
         <div><div class="ab-watch-brandrow"><span class="watch-kicker">WATCH ONLINE</span><span class="ab-watch-brand">● abplayultra.bond</span></div><h2 class="watch-title">${safeText(title)}${year?` (${safeText(year)})`:""}</h2></div>
-        <span class="watch-ready" id="watchReady">● Ready</span>
+        <div class="ab-watch-actions"><span class="watch-ready" id="watchReady">● Ready</span><button type="button" class="ab-cast-btn" id="abCastBtn" aria-label="TV তে Cast করুন" title="Cast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4M3 20h.01"/></svg></button></div>
       </div>
       <div class="watch-screen">
         <iframe id="adminVideoFrame" src="" title="${safeText(title)} video player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
@@ -203,3 +203,18 @@ function setFrame(url,episode){if(!episode){abServerState={ep:null,list:[]};abRe
 
 /* FIX v1: keep the details "Back" bar pinned to the top while scrolling (works even if sticky is blocked by a parent) */
 (function(){var raf=0;function getPh(bar){var p=bar.previousElementSibling;if(p&&p.classList.contains("ab-topbar-ph"))return p;p=document.createElement("div");p.className="ab-topbar-ph";bar.parentNode.insertBefore(p,bar);return p}function update(){raf=0;var bar=document.querySelector(".details-topbar");if(!bar||!bar.parentNode)return;var ph=getPh(bar),pinned=bar.classList.contains("ab-pinned"),top=ph.getBoundingClientRect().top;if(!pinned&&top<=0){var h=bar.offsetHeight,mb=parseFloat(getComputedStyle(bar).marginBottom)||0;ph.style.height=(h+mb)+"px";bar.classList.add("ab-pinned")}else if(pinned&&top>0){bar.classList.remove("ab-pinned");ph.style.height="0px"}}function req(){raf||(raf=requestAnimationFrame(update))}window.addEventListener("scroll",req,{passive:!0});window.addEventListener("resize",function(){var b=document.querySelector(".details-topbar.ab-pinned");if(b){var ph=b.previousElementSibling;ph&&ph.classList.contains("ab-topbar-ph")&&(ph.style.height=b.offsetHeight+(parseFloat(getComputedStyle(b).marginBottom)||0)+"px")}req()});window.addEventListener("popstate",req)})();
+
+;document.addEventListener("click",async e=>{
+  if(!e.target.closest("#abCastBtn"))return;
+  const note=document.getElementById("watchReady");
+  const say=t=>{if(note)note.textContent=t};
+  if(!activePlayerUrl){say("আগে video চালু করুন");return}
+  if(!window.PresentationRequest){say("Browser menu থেকে Cast দিন");return}
+  try{
+    await new PresentationRequest([new URL(activePlayerUrl,location.href).href]).start();
+    say("● Casting");
+  }catch(err){
+    if(err.name==="NotFoundError")say("কোনো TV পাওয়া যায়নি");
+    else if(err.name!=="NotAllowedError"&&err.name!=="AbortError")say("Cast করা গেল না");
+  }
+});
