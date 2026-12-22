@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://abplayultra.bond/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -238,6 +238,15 @@
     <image:image>
       <image:loc>https://ultramoviedrive.com/wp-content/uploads/2026/01/season-16.jpg</image:loc>
       <image:title>Naruto: Shippuden season 16</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://abplayultra.bond/details/fireworks-of-my-heart/ab_mxyu053k_48ajj84f</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/fCSMFp7vul2YjgPD7mSiIaldMsR.jpg</image:loc>
+      <image:title>Fireworks of My Heart</image:title>
     </image:image>
   </url>
 </urlset>
