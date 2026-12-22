@@ -350,7 +350,8 @@ v.addEventListener('loadeddata',()=>{anim(v,'enter');anim($('ttl'),'enter')});
 const animSkip=skip;skip=n=>{animSkip(n);anim($(n>0?'fwd':'back'),n>0?'spinr':'spinl')};
 // video link: put it in VIDEO_URL, or open this page as index.html?v=VIDEO_LINK
 const VIDEO_URL='';
-let src=location.search.startsWith('?v=')?location.search.slice(3)+location.hash:VIDEO_URL;
-if(/^https?%3a/i.test(src))src=decodeURIComponent(src);
+const params=new URLSearchParams(location.search);
+let src=params.get('v')||VIDEO_URL;
+if(src)src=src+location.hash;
 if(src)load(src);else{document.body.classList.add('on');say('No video link set.')}
 </script></body></html>
