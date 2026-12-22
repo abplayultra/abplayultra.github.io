@@ -1,6 +1,5 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  # Admin Card Studio live view iframe-e dekhanor jonno. Chaile * er jaygay nijer admin domain boshaw, jemon: frame-ancestors 'self' https://admin.yoursite.com
-  Content-Security-Policy: frame-ancestors *
+  X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()

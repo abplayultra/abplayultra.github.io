@@ -166,5 +166,14 @@
 <script src="/supabase-adapter.js?v=20261208-hover2"></script>
 <script src="/script.js?v=20261216-trailer1" defer></script>
 <script src="/card-notices.js?v=20261212-cn1" defer></script>
+<style>
+#ab-security-notice{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.94);color:#fff;font:600 16px/1.6 system-ui;text-align:center}
+#ab-security-notice .box{max-width:440px;padding:28px;border:1px solid #8b5cf6;border-radius:16px;background:#15121f;box-shadow:0 10px 50px #000}
+#ab-security-notice button{margin-top:16px;padding:10px 22px;border:0;border-radius:8px;background:#8b5cf6;color:#fff;font-weight:700}
+</style>
+<div id="ab-security-notice" role="alertdialog" aria-modal="true"><div class="box"><div style="font-size:30px">🔒</div><h2>Security Notice</h2><p>Developer Tools খোলা শনাক্ত হয়েছে। অনুগ্রহ করে সাইটের নিরাপত্তা ও ব্যবহারের নিয়ম মেনে চলুন।</p><button type="button" id="ab-security-close">ঠিক আছে</button></div></div>
+<script>
+(()=>{const n=document.getElementById('ab-security-notice'),close=document.getElementById('ab-security-close');if(!n)return;function show(){n.style.display='flex'}function hide(){n.style.display='none'}document.addEventListener('keydown',e=>{if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['I','J','C'].includes(e.key.toUpperCase()))){e.preventDefault();show()}});close?.addEventListener('click',hide);})();
+</script>
 </body>
 </html>
