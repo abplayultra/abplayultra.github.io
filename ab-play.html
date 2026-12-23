@@ -172,11 +172,26 @@ button:active{transform:scale(.9)}
 @media(max-width:520px){#box #panel{left:0;right:0;bottom:0;width:100%;max-height:72%;border-radius:22px 22px 0 0;transform-origin:bottom center}
 @keyframes menuIn{from{translate:0 100%}}
 @keyframes menuOut{to{translate:0 100%}}}
+/* play button */
+#box #mid #big{position:relative;isolation:isolate;width:80px;height:80px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent) 48%,color-mix(in srgb,var(--accent) 70%,#e0245e));box-shadow:inset 0 2px 3px #ffffffa6,inset 0 -5px 10px #00000040,0 8px 28px color-mix(in srgb,var(--accent) 60%,transparent);animation:none;transition:scale .25s cubic-bezier(.2,1.6,.4,1),box-shadow .25s}
+#box #mid #big::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(transparent 0 15%,var(--accent) 45%,transparent 50% 65%,var(--accent) 95%,transparent);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:spin 3s linear infinite}
+#box #mid #big::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0;z-index:-1}
+#box.paused #mid #big::after{animation:wave 1.8s ease-out infinite}
+#box.paused #mid #big{animation:breathe 1.8s ease-in-out infinite}
+#box #mid #big:hover{scale:1.12;box-shadow:inset 0 2px 3px #ffffffa6,inset 0 -5px 10px #00000040,0 10px 40px var(--accent)}
+#box #mid #big svg{animation:iconIn .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wave{0%{opacity:.9;scale:1}100%{opacity:0;scale:1.8}}
+@keyframes breathe{50%{scale:1.07}}
+@keyframes iconIn{from{opacity:0;scale:.3;rotate:-90deg}}
+@media(prefers-reduced-motion:reduce){#box #mid #big::before,#box #mid #big::after{animation:none!important}}
+#thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none;transition:opacity .4s}
+#thumb.gone{opacity:0}
+#thumb[hidden]{display:none}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet"></head><body><main>
 <div id="box">
 <canvas id="glow" width="32" height="18"></canvas>
-<video id="v" playsinline></video>
+<video id="v" playsinline preload="auto"></video><img id="thumb" alt="" hidden>
 <div id="flash"></div><div id="sk" aria-hidden="true"><span class="ar"></span><b></b></div><div id="msg" role="status"></div>
 <div id="ui">
 <div id="ttl"></div>
@@ -223,14 +238,14 @@ function load(url,type){
   type=type||(path.endsWith('.m3u8')?'hls':path.endsWith('.mpd')?'dash':'file');
   if(type==='hls'&&window.Hls&&Hls.isSupported()) startHls(url);
   else if(type==='dash'&&window.dashjs) startDash(url);
-  else{v.src=url;play()}
+  else v.src=url
 }
 function startHls(url){
   hls=new Hls();
   const quality=()=>fill(q,[[-1,'Auto'],...hls.levels.map((l,i)=>[i,res(l,l.bitrate)])],-1,n=>hls.currentLevel=n);
   const audio=()=>fill(a,hls.audioTracks.map((t,i)=>[i,name(t,i),t.lang||t.language||'']),hls.audioTrack,n=>hls.audioTrack=n);
   const subs=()=>fill(s,[[-1,'Off'],...hls.subtitleTracks.map((t,i)=>[i,name(t,i),t.lang||t.language||''])],-1,n=>{hls.subtitleTrack=n;hls.subtitleDisplay=n>=0});
-  hls.on(Hls.Events.MANIFEST_PARSED,()=>{quality();audio();subs();play()});
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{quality();audio();subs()});
   hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,audio);
   hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,subs);
   hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){spin(false);say('Could not play: '+d.details+'. Check the link.')}});
@@ -253,7 +268,7 @@ function startDash(url){
     fill(s,[[-1,'Off'],...e.tracks.map((t,i)=>[i,name(t,i),t.lang||t.language||''])],-1,n=>p.setTextTrack(n));
   });
   p.on(E.ERROR,()=>{spin(false);say('Something went wrong. Check the link.')});
-  p.initialize(v,url,true);
+  p.initialize(v,url,false);
 }
 v.addEventListener('loadedmetadata',()=>{
   say('');
@@ -358,7 +373,7 @@ let glowOn=store.get('glow',true);
 setInterval(()=>{if(glowOn&&!v.paused&&!document.hidden)try{gx.drawImage(v,0,0,32,18)}catch{}},150);
 v.addEventListener('emptied',()=>gx.clearRect(0,0,32,18));
 function snap(){if(!v.videoWidth)return toast('No video loaded yet');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
-  try{c.getContext('2d').drawImage(v,0,0);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download='frame-'+Math.floor(v.currentTime)+'s.png';l.click();toast('Screenshot saved')}catch{toast('This source blocks screenshots')}}
+  try{c.getContext('2d').drawImage(v,0,0);const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download='abplayultra.bond-frame-'+Math.floor(v.currentTime)+'s.png';l.click();toast('Screenshot saved')}catch{toast('This source blocks screenshots')}}
 async function addSub(f){if(!v.getAttribute('src')&&!hls&&!dash)return say('Open a video first, then add subtitles.');
   let t=await f.text();if(!t.startsWith('WEBVTT'))t='WEBVTT\n\n'+t.replace(/(\d\d:\d\d:\d\d),(\d{3})/g,'$1.$2');
   const tr=document.createElement('track');tr.dataset.own=1;tr.kind='subtitles';tr.label=f.name;tr.src=URL.createObjectURL(new Blob([t],{type:'text/vtt'}));v.append(tr);
@@ -429,8 +444,52 @@ draw=()=>{const k=view+(view==='Settings'?tab:''),fresh=k!==menuKey;menuKey=k;me
 const menuOpen=open, menuShut=shut;
 open=n=>{clearTimeout(menuT);panel.classList.remove('out');menuKey='';menuOpen(n)};
 shut=()=>{if(panel.hidden)return;view=null;panel.classList.add('out');clearTimeout(menuT);menuT=setTimeout(()=>{panel.classList.remove('out');menuShut()},200)};
+box.classList.add('paused');
+// thumbnail: THUMB_URL if given, otherwise the best looking frame is picked from the video
+let thumbJob=0, thumbDone=true;
+const thumb=$('thumb');
+function showThumb(u){thumb.src=u;thumb.hidden=false;thumb.classList.remove('gone')}
+function hideThumb(){thumbDone=true;thumb.classList.add('gone')}
+const waitFor=(el,ev)=>new Promise((ok,no)=>{const t=setTimeout(no,8000);el.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true});el.addEventListener('error',()=>{clearTimeout(t);no()},{once:true})});
+async function pickThumb(url,type,job){
+  const p=document.createElement('video'), small=document.createElement('canvas'), big=document.createElement('canvas');
+  p.muted=true;p.playsInline=true;p.crossOrigin='anonymous';p.preload='auto';
+  small.width=96;small.height=54;
+  const g=small.getContext('2d',{willReadFrequently:true});
+  let h=null,best=-Infinity;
+  const stale=()=>job!==thumbJob||thumbDone;
+  try{
+    const ready=waitFor(p,'loadeddata');
+    if(type==='hls'&&window.Hls&&Hls.isSupported()){h=new Hls();h.loadSource(url);h.attachMedia(p)}else p.src=url;
+    await ready;
+    if(!isFinite(p.duration))return;
+    for(const f of [.1,.25,.4,.55,.7]){
+      if(stale())return;
+      const seeked=waitFor(p,'seeked');p.currentTime=p.duration*f;await seeked;
+      g.drawImage(p,0,0,96,54);
+      const d=g.getImageData(0,0,96,54).data, lum=[];
+      for(let i=0;i<d.length;i+=4)lum.push(.299*d[i]+.587*d[i+1]+.114*d[i+2]);
+      const mean=lum.reduce((x,y)=>x+y,0)/lum.length, sd=Math.sqrt(lum.reduce((x,y)=>x+(y-mean)**2,0)/lum.length);
+      // prefer detailed frames, avoid very dark or very bright ones
+      const score=sd-Math.abs(mean-120)*.4;
+      if(score>best&&!stale()){best=score;big.width=Math.min(1280,p.videoWidth);big.height=Math.round(big.width*p.videoHeight/p.videoWidth);
+        big.getContext('2d').drawImage(p,0,0,big.width,big.height);showThumb(big.toDataURL('image/jpeg',.85))}
+    }
+  }catch{} // blocked or unsupported source: the video's own frame stays visible
+  finally{if(h)h.destroy();p.removeAttribute('src');p.load()}
+}
+const thumbLoad=load;
+load=(url,type,label,id)=>{const job=++thumbJob;thumbDone=false;thumb.hidden=true;thumb.removeAttribute('src');thumbLoad(url,type,label,id);
+  const path=url.split(/[?#]/)[0].toLowerCase(), kind=type||(path.endsWith('.m3u8')?'hls':path.endsWith('.mpd')?'dash':'file');
+  if(THUMB_URL)showThumb(THUMB_URL);else if(kind!=='dash')pickThumb(url,kind,job)};
+thumb.onerror=()=>thumb.hidden=true;
+v.addEventListener('playing',hideThumb);
+v.addEventListener('seeking',()=>{if(v.readyState&&Math.abs(v.currentTime-(v.duration>3?3:0))>.5)hideThumb()});
+['loadedmetadata','suspend'].forEach(n=>v.addEventListener(n,()=>{if(v.paused)spin(false)}));
 // video link: put it in VIDEO_URL, or open this page as index.html?v=VIDEO_LINK
 const VIDEO_URL='';
+// thumbnail image link (optional). Leave empty to pick one from the video automatically
+const THUMB_URL='';
 let src=location.search.startsWith('?v=')?location.search.slice(3)+location.hash:VIDEO_URL;
 if(/^https?%3a/i.test(src))src=decodeURIComponent(src);
 if(src)load(src);else{document.body.classList.add('on');say('No video link set.')}
