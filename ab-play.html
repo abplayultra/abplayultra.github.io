@@ -210,6 +210,12 @@ button:active{transform:scale(.9)}
 #ctx button:hover,#ctx button:focus-visible{background:color-mix(in srgb,var(--accent) 20%,transparent)}
 #ctx svg{width:18px;height:18px;color:var(--accent)}
 @keyframes ctxIn{from{opacity:0;scale:.85}}
+#resume{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:#0009}
+#resume[hidden]{display:none}
+#resume>div{width:min(320px,100%);padding:18px;border-radius:18px;text-align:center;background:linear-gradient(160deg,#221f30,#100e18);border:1px solid #ffffff24;box-shadow:0 20px 50px #000c;animation:ctxIn .25s ease-out}
+#resume p{margin:0 0 12px;font-weight:600}
+#resume button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;background:#ffffff14;font-weight:700}
+#resume #rgo{background:var(--accent);color:#140e02}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet"></head><body><main>
 <div id="box">
@@ -228,7 +234,7 @@ button:active{transform:scale(.9)}
 </div></div>
 <div id="panel" hidden></div>
 <div id="tip" hidden></div><div id="spin" hidden></div><div id="burst"></div><button id="unlock" hidden>Unlock screen</button>
-<div id="stats" hidden></div><div id="ctx" role="menu" hidden></div>
+<div id="resume" role="dialog" aria-label="Continue watching" hidden><div><p>Continue watching?</p><button id="rgo"></button><button id="rstart">↺ Start over</button></div></div><div id="stats" hidden></div><div id="ctx" role="menu" hidden></div>
 <input id="subfile" type="file" accept=".srt,.vtt" hidden>
 </div>
 <select id="q" hidden></select><select id="a" hidden></select><select id="s" hidden></select><select id="sp" hidden></select>
@@ -581,7 +587,7 @@ function tick(){if(st.hidden||sTab!=='Stats')return;rows().forEach(([,val],i)=>{
 const HELP=[['Basics',[['Play / Pause','Tap the video or the middle button'],['Skip 10s','Double tap left or right side'],['2× speed','Press and hold the video'],['Volume','Swipe up or down on the right side'],['Brightness','Swipe up or down on the left side']]],
   ['Settings',[['Quality','Top left button. A chosen quality stays fixed'],['Audio / Subs','Top buttons or Settings'],['Speed','Settings > More'],['Screenshot','Camera button'],['Lock screen','Settings > More']]],
   ['Keyboard',[['Space, K','Play / Pause'],['← →','Back / forward 10s'],['↑ ↓','Volume'],['F  M  S','Fullscreen, mute, screenshot'],['0 - 9','Jump to 0% - 90%']]],
-  ['Problems',[['Buffering','Choose Auto or a lower quality'],['Not playing','Check your internet and reload the page'],['No sound','Check mute and phone volume']]],
+  ['Problems',[['Buffering','Choose Auto or a lower quality'],['Not playing','Check your internet and reload the page'],['No sound','Check mute and phone volume'],['Resume','Your place is saved on this device only']]],
   ['About',[['Player',PLAYER],['Website',SITE]]]];
 function drawStats(){
   st.innerHTML='';
@@ -618,6 +624,27 @@ const statsDraw=draw;
 draw=()=>{statsDraw();if(view==='Settings'&&tab==='More'){el('h4','Info','');item('Stats for nerds','',false,()=>openStats('Stats'));item('Player help','',false,()=>openStats('Help'));
   // those rows open the stats panel, so the menu is not redrawn over it
 }};
+// remember where the viewer stopped (stored in this browser only, under a hash, not the link)
+const ask=$('resume');
+let posKey='', asked=true, savedAt=0, lastSave=0;
+const mem={get(k){try{return Number(localStorage.getItem(k))||0}catch{return 0}},
+  set(k,n){try{localStorage.setItem(k,n)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const resumeLoad=load;
+load=(url,type,label,id)=>{posKey='';asked=false;ask.hidden=true;resumeLoad(url,type,label,id);posKey='abplayer:pos:'+info.id};
+function savePos(){const t=v.currentTime,d=v.duration;
+  if(!posKey||!asked||!ask.hidden||!isFinite(d))return;
+  if(v.ended||(d>30&&t>d-15))mem.del(posKey);else if(t>10)mem.set(posKey,Math.floor(t))}
+v.addEventListener('loadedmetadata',()=>{if(asked||!posKey)return;asked=true;
+  const t=mem.get(posKey);if(!(t>10&&t<v.duration-15))return;
+  savedAt=t;$('rgo').textContent='▶ Resume from '+fmt(t);ask.hidden=false});
+function answer(t){ask.hidden=true;hideThumb();v.currentTime=t;play()}
+$('rgo').onclick=()=>answer(savedAt);
+$('rstart').onclick=()=>{mem.del(posKey);answer(v.duration>4?4:0)};
+v.addEventListener('playing',()=>ask.hidden=true);
+v.addEventListener('timeupdate',()=>{if(!v.paused&&Date.now()-lastSave>3000){lastSave=Date.now();savePos()}});
+['pause','ended','seeked'].forEach(n=>v.addEventListener(n,savePos));
+window.addEventListener('pagehide',savePos);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
 // video link: put it in VIDEO_URL, or open this page as index.html?v=VIDEO_LINK
 const VIDEO_URL='';
 // thumbnail image link (optional). Leave empty to pick one from the video automatically
