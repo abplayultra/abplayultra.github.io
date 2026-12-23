@@ -187,11 +187,13 @@ button:active{transform:scale(.9)}
 #thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none;transition:opacity .4s}
 #thumb.gone{opacity:0}
 #thumb[hidden]{display:none}
+#tstat{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:2;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;padding:8px 16px;border-radius:99px;background:#000c;border:1px solid var(--accent);font-size:13px;font-weight:700;pointer-events:none}
+#tstat[hidden]{display:none}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet"></head><body><main>
 <div id="box">
 <canvas id="glow" width="32" height="18"></canvas>
-<video id="v" playsinline preload="auto"></video><img id="thumb" alt="" hidden>
+<video id="v" playsinline preload="auto"></video><img id="thumb" alt="" hidden><div id="tstat" role="status" hidden></div>
 <div id="flash"></div><div id="sk" aria-hidden="true"><span class="ar"></span><b></b></div><div id="msg" role="status"></div>
 <div id="ui">
 <div id="ttl"></div>
@@ -449,22 +451,26 @@ box.classList.add('paused');
 let thumbJob=0, thumbDone=true;
 const thumb=$('thumb');
 function showThumb(u){thumb.src=u;thumb.hidden=false;thumb.classList.remove('gone')}
-function hideThumb(){thumbDone=true;thumb.classList.add('gone')}
+function hideThumb(){thumbDone=true;thumb.classList.add('gone');tstat('')}
+let tsT;
+function tstat(t,ms){const e=$('tstat');clearTimeout(tsT);e.textContent=t;e.hidden=!t;if(ms)tsT=setTimeout(()=>e.hidden=true,ms)}
 const waitFor=(el,ev)=>new Promise((ok,no)=>{const t=setTimeout(no,8000);el.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true});el.addEventListener('error',()=>{clearTimeout(t);no()},{once:true})});
 async function pickThumb(url,type,job){
   const p=document.createElement('video'), small=document.createElement('canvas'), big=document.createElement('canvas');
   p.muted=true;p.playsInline=true;p.crossOrigin='anonymous';p.preload='auto';
   small.width=96;small.height=54;
   const g=small.getContext('2d',{willReadFrequently:true});
-  let h=null,best=-Infinity;
+  let h=null,best=-Infinity,bestAt=0,step=0;
+  tstat('🔍 Finding best thumbnail…');
   const stale=()=>job!==thumbJob||thumbDone;
   try{
     const ready=waitFor(p,'loadeddata');
     if(type==='hls'&&window.Hls&&Hls.isSupported()){h=new Hls();h.loadSource(url);h.attachMedia(p)}else p.src=url;
     await ready;
-    if(!isFinite(p.duration))return;
+    if(!isFinite(p.duration)){tstat('Live video: no thumbnail picking',3000);return}
     for(const f of [.1,.25,.4,.55,.7]){
       if(stale())return;
+      tstat('🔍 Finding best thumbnail… '+(++step)+'/5');
       const seeked=waitFor(p,'seeked');p.currentTime=p.duration*f;await seeked;
       g.drawImage(p,0,0,96,54);
       const d=g.getImageData(0,0,96,54).data, lum=[];
@@ -472,19 +478,22 @@ async function pickThumb(url,type,job){
       const mean=lum.reduce((x,y)=>x+y,0)/lum.length, sd=Math.sqrt(lum.reduce((x,y)=>x+(y-mean)**2,0)/lum.length);
       // prefer detailed frames, avoid very dark or very bright ones
       const score=sd-Math.abs(mean-120)*.4;
-      if(score>best&&!stale()){best=score;big.width=Math.min(1280,p.videoWidth);big.height=Math.round(big.width*p.videoHeight/p.videoWidth);
+      if(score>best&&!stale()){best=score;bestAt=p.duration*f;big.width=Math.min(1280,p.videoWidth);big.height=Math.round(big.width*p.videoHeight/p.videoWidth);
         big.getContext('2d').drawImage(p,0,0,big.width,big.height);showThumb(big.toDataURL('image/jpeg',.85))}
     }
-  }catch{} // blocked or unsupported source: the video's own frame stays visible
+    if(!stale())tstat('✨ Best thumbnail selected ('+fmt(bestAt)+')',3000);
+  }catch{if(!stale())tstat('This link does not allow thumbnail picking',4000)} // the video's own frame stays visible
   finally{if(h)h.destroy();p.removeAttribute('src');p.load()}
 }
 const thumbLoad=load;
 load=(url,type,label,id)=>{const job=++thumbJob;thumbDone=false;thumb.hidden=true;thumb.removeAttribute('src');thumbLoad(url,type,label,id);
   const path=url.split(/[?#]/)[0].toLowerCase(), kind=type||(path.endsWith('.m3u8')?'hls':path.endsWith('.mpd')?'dash':'file');
-  if(THUMB_URL)showThumb(THUMB_URL);else if(kind!=='dash')pickThumb(url,kind,job)};
+  tstat('');if(THUMB_URL)showThumb(THUMB_URL);else if(kind!=='dash')pickThumb(url,kind,job);else tstat('DASH link: set THUMB_URL for a thumbnail',4000)};
 thumb.onerror=()=>thumb.hidden=true;
 v.addEventListener('playing',hideThumb);
-v.addEventListener('seeking',()=>{if(v.readyState&&Math.abs(v.currentTime-(v.duration>3?3:0))>.5)hideThumb()});
+$('seek').addEventListener('input',hideThumb);
+const thumbSkip=skip;skip=n=>{hideThumb();thumbSkip(n)};
+document.addEventListener('keydown',e=>{if(/^\d$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!box.classList.contains('locked'))hideThumb()});
 ['loadedmetadata','suspend'].forEach(n=>v.addEventListener(n,()=>{if(v.paused)spin(false)}));
 // video link: put it in VIDEO_URL, or open this page as index.html?v=VIDEO_LINK
 const VIDEO_URL='';
