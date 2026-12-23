@@ -258,4 +258,13 @@
       <image:title>Toke Chhara Banchbo Na</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://abplayultra.bond/details/desu7/ab_mxzuix2w_ongi72b8</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://image.tmdb.org/t/p/w780/w9yI1qXn3yPzQeAr72Y6QZeHZ5z.jpg</image:loc>
+      <image:title>DeSu7</image:title>
+    </image:image>
+  </url>
 </urlset>
