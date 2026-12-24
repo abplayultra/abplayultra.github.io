@@ -4,7 +4,7 @@
  */
 (function () {
   "use strict";
-  var osdTimer = 0, channels = [], loaded = false, failed = false, current = null, root = null, hls = null, playing = "";
+  var yt = null, media = null, coverTimer = 0, soundTimer = 0, volume = 100, muted = false, osdTimer = 0, channels = [], loaded = false, failed = false, current = null, root = null, hls = null, playing = "";
 
   var CSS = `
 .abtv{--tv:#ff2d55;--tv2:#8b5cf6;--line:#ffffff17;max-width:1320px;margin:0 auto;padding:16px 16px 96px;color:var(--text,inherit)}
@@ -24,7 +24,14 @@
 .abtv-screen{position:relative;aspect-ratio:16/9;width:100%;background:#000}
 .abtv-screen iframe,.abtv-screen video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .abtv-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#c8cdd3;font-size:14px}
-.abtv-spin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;border:3px solid #ffffff26;border-top-color:var(--tv);animation:abtvSpin .8s linear infinite;pointer-events:none;z-index:1}
+.abtv-spin{position:absolute;inset:0;background:#000;pointer-events:none;z-index:1}
+.abtv-spin:after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;border:3px solid #ffffff26;border-top-color:var(--tv);animation:abtvSpin .8s linear infinite}
+.abtv-shield{position:absolute;inset:0;z-index:1;-webkit-touch-callout:none;user-select:none}
+.abtv-screen iframe{pointer-events:auto}
+.abtv .abtv-unmute{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;background:var(--tv);border:0;padding:11px 20px;font-weight:800;white-space:nowrap}
+.abtv [hidden]{display:none!important}
+.abtv-sound{display:flex;align-items:center;gap:8px;flex:none}
+.abtv-vol{width:90px;accent-color:var(--tv);cursor:pointer}
 .abtv-logo{position:absolute;top:12px;right:14px;z-index:2;pointer-events:none;display:flex;align-items:baseline;gap:3px;padding:6px 11px;border-radius:9px;background:#05070cb3;border:1px solid #ffffff1f;font-weight:900;font-size:18px;line-height:1}
 .abtv-logo i{font-style:normal;color:#19b5ff}.abtv-logo b{font-size:9px;letter-spacing:2px}
 .abtv-osd{position:absolute;left:14px;top:12px;z-index:2;pointer-events:none;display:flex;align-items:center;gap:11px;max-width:60%;padding:8px 15px 8px 8px;border-radius:13px;background:#05070ccc;border:1px solid #ffffff1f;opacity:0;transform:translateX(-12px);transition:opacity .3s,transform .3s}
@@ -71,12 +78,13 @@
 @media(max-width:960px){.abtv-layout{grid-template-columns:minmax(0,1fr)}.abtv-side{max-height:none;min-height:0}.abtv-rows{overflow:visible}}
 @media(max-width:640px){.abtv{padding:10px 8px 92px}.abtv-head h1{font-size:19px}.abtv-frame{border-radius:16px}.abtv-box{border-radius:14px}
 .abtv-logo{font-size:12px;top:7px;right:7px;padding:4px 7px}.abtv-logo b{font-size:7px}.abtv-osd{left:7px;top:7px;padding:5px 10px 5px 5px}.abtv-osd em{min-width:28px;height:28px;font-size:13px}.abtv-osd span{font-size:12px}
-.abtv-bar{flex-wrap:wrap;justify-content:center;gap:7px;padding:9px}.abtv-list{order:-1;flex:0 0 100%}.abtv .abtv-bar .abtv-ico{flex:1}.abtv-info>.abtv-thumb{width:82px}.abtv-meta strong{font-size:14px}}
+.abtv-bar{flex-wrap:wrap;justify-content:center;gap:7px;padding:9px}.abtv-list{order:-1;flex:0 0 100%}.abtv .abtv-bar .abtv-ico{flex:1}.abtv-sound{order:2;flex:0 0 100%}.abtv .abtv-sound .abtv-ico{flex:0 0 52px}.abtv-vol{flex:1}.abtv-info>.abtv-thumb{width:82px}.abtv-meta strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.abtv-dot,.abtv-eq i{animation:none}.abtv-eq i{height:10px}}
 `;
   var ICONS = {
     back: "M15 18l-6-6 6-6", prev: "M19 5 9 12l10 7zM5 5v14", next: "M5 5l10 7-10 7zM19 5v14",
     reload: "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6", schedule: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",
+    sound: "M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", muted: "M4 9v6h4l5 4V5L8 9zM16 9l6 6M22 9l-6 6",
     full: "M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5", share: "M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"
   };
   function icon(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>'; }
@@ -102,15 +110,15 @@
     if (!u) return null;
     var host = u.hostname.replace(/^(www|m)\./, ""), parts = u.pathname.split("/").filter(Boolean);
     if (host === "youtu.be" || host === "youtube.com" || host === "youtube-nocookie.com") {
-      var id = "", base = "https://www.youtube.com/embed/", q = "autoplay=1&rel=0&playsinline=1&fs=0";
+      var id = "", base = "https://www.youtube.com/embed/", q = "autoplay=1&rel=0&playsinline=1&fs=0&controls=0&disablekb=1&iv_load_policy=3&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
       if (host === "youtu.be") id = parts[0];
       else if (parts[0] === "watch") id = u.searchParams.get("v");
       else if (/^(embed|live|shorts)$/.test(parts[0])) id = parts[1];
-      if (id === "live_stream") return { type: "frame", url: base + "live_stream?channel=" + encodeURIComponent(u.searchParams.get("channel") || "") + "&" + q };
-      if (/^[\w-]{11}$/.test(id || "")) return { type: "frame", url: base + id + "?" + q, yt: id };
-      if (parts[0] === "channel" && parts[1]) return { type: "frame", url: base + "live_stream?channel=" + encodeURIComponent(parts[1]) + "&" + q };
+      if (id === "live_stream") return { type: "youtube", live: true, url: base + "live_stream?channel=" + encodeURIComponent(u.searchParams.get("channel") || "") + "&" + q };
+      if (/^[\w-]{11}$/.test(id || "")) return { type: "youtube", live: parts[0] === "live", url: base + id + "?" + q, yt: id };
+      if (parts[0] === "channel" && parts[1]) return { type: "youtube", live: true, url: base + "live_stream?channel=" + encodeURIComponent(parts[1]) + "&" + q };
       var list = u.searchParams.get("list");
-      if (list) return { type: "frame", url: base + "videoseries?list=" + encodeURIComponent(list) + "&" + q };
+      if (list) return { type: "youtube", list: true, url: base + "videoseries?list=" + encodeURIComponent(list) + "&" + q };
       return null;
     }
     if (/\.m3u8$/i.test(u.pathname)) return { type: "hls", url: u.href };
@@ -118,7 +126,92 @@
     return { type: "frame", url: u.href };
   }
 
+  // Volume is the only thing a viewer can change.
+  function applySound() {
+    try {
+      if (yt && yt.setVolume) { yt.setVolume(volume); if (muted) yt.mute(); else yt.unMute(); }
+      if (media) { media.volume = volume / 100; media.muted = muted; }
+    } catch (e) {}
+  }
+  function soundUi() {
+    if (!root) return;
+    var silent = muted || volume === 0, b = root.querySelector('[data-act="mute"]');
+    b.innerHTML = icon(silent ? "muted" : "sound");
+    root.querySelector(".abtv-vol").value = silent ? 0 : volume;
+  }
+  function setSound(v, m) {
+    volume = Math.max(0, Math.min(100, v));
+    muted = m;
+    try { localStorage.setItem("abtv-volume", volume); } catch (e) {}
+    root.querySelector(".abtv-unmute").hidden = true;
+    applySound();
+    soundUi();
+  }
+  // Browsers may refuse autoplay with sound: fall back to muted and offer one tap.
+  function needTap() {
+    if (!root) return;
+    muted = true;
+    applySound();
+    soundUi();
+    root.querySelector(".abtv-unmute").hidden = false;
+  }
+  // A recorded video behaves like a TV channel: everyone joins at the clock position.
+  function clockPosition(duration) { return (Date.now() / 1000) % duration; }
+
+  function loadYouTubeApi(done) {
+    if (window.YT && window.YT.Player) return done();
+    var previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (previous) previous(); done(); };
+    if (document.getElementById("abtv-ytapi")) return;
+    var s = document.createElement("script");
+    s.id = "abtv-ytapi";
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  }
+  function startYouTube(frame, src, key, screen) {
+    var started = false;
+    loadYouTubeApi(function () {
+      if (playing !== key || !frame.isConnected) return;
+      var player = new window.YT.Player(frame, {
+        events: {
+          onReady: function () {
+            if (playing !== key) return;
+            yt = player;
+            applySound();
+            player.playVideo();
+            soundTimer = setTimeout(function () {
+              if (playing === key && !started) { needTap(); player.playVideo(); }
+            }, 2500);
+          },
+          onStateChange: function (e) {
+            if (playing !== key) return;
+            var S = window.YT.PlayerState;
+            if (e.data === S.PLAYING && !started) {
+              started = true;
+              var data = player.getVideoData ? player.getVideoData() : {};
+              var duration = player.getDuration();
+              if (!src.live && !src.list && !data.isLive && duration > 0) player.seekTo(clockPosition(duration), true);
+              // Keep YouTube's opening title bar covered for a moment.
+              coverTimer = setTimeout(function () { stopSpin(screen); }, 3000);
+            } else if (e.data === S.PAUSED) {
+              player.playVideo();
+            } else if (e.data === S.ENDED) {
+              if (src.list) player.playVideoAt(0); else { player.seekTo(0, true); player.playVideo(); }
+            }
+          },
+          onError: function () {
+            if (playing === key) message(screen, "এই ভিডিও এখন চালানো যাচ্ছে না।");
+          }
+        }
+      });
+    });
+  }
+
   function destroyMedia() {
+    clearTimeout(coverTimer);
+    clearTimeout(soundTimer);
+    if (yt) { try { yt.destroy(); } catch (e) {} yt = null; }
+    media = null;
     if (hls) { hls.destroy(); hls = null; }
     if (root) {
       var v = root.querySelector("video");
@@ -144,7 +237,7 @@
   }
   function resetScreen() {
     var screen = root.querySelector(".abtv-screen");
-    Array.prototype.slice.call(screen.children).forEach(function (n) { if (!/abtv-(logo|osd)/.test(n.className)) n.remove(); });
+    Array.prototype.slice.call(screen.children).forEach(function (n) { if (!/abtv-(logo|osd|unmute)/.test(n.className)) n.remove(); });
     return screen;
   }
   function play(ch) {
@@ -155,7 +248,29 @@
     resetScreen();
     playing = key;
     if (!src) return message(screen, "এই channel এর player URL ঠিক নেই।");
-    screen.insertBefore(el("div", "abtv-spin"), logo);
+    var cover = el("div", "abtv-spin");
+    screen.insertBefore(cover, logo);
+    var locked = src.type !== "frame";
+    root.querySelector(".abtv-sound").hidden = !locked;
+    root.querySelector(".abtv-unmute").hidden = true;
+    if (locked) {
+      var shield = el("div", "abtv-shield");
+      shield.oncontextmenu = function (e) { e.preventDefault(); };
+      shield.onclick = function () { if (muted) setSound(volume || 100, false); };
+      screen.insertBefore(shield, logo);
+    }
+    if (src.type === "youtube") {
+      var y = el("iframe");
+      y.allow = "autoplay; encrypted-media";
+      y.referrerPolicy = "strict-origin-when-cross-origin";
+      y.title = ch.name;
+      y.tabIndex = -1;
+      y.src = src.url;
+      screen.insertBefore(y, screen.firstChild);
+      muted = false;
+      soundUi();
+      return startYouTube(y, src, key, screen);
+    }
     if (src.type === "frame") {
       var f = el("iframe");
       f.allow = "autoplay; encrypted-media; picture-in-picture";
@@ -167,14 +282,20 @@
       return;
     }
     var v = el("video");
-    v.controls = true;
     v.autoplay = true;
     v.playsInline = true;
-    v.setAttribute("controlsList", "nofullscreen nodownload");
-    screen.insertBefore(v, logo);
+    v.loop = true;
+    v.disablePictureInPicture = true;
+    media = v;
+    muted = false;
+    applySound();
+    soundUi();
+    screen.insertBefore(v, screen.firstChild);
+    v.onloadedmetadata = function () { if (isFinite(v.duration) && v.duration > 0) v.currentTime = clockPosition(v.duration); };
+    v.onpause = function () { if (playing === key && v.isConnected && !v.ended) { var p = v.play(); if (p) p.catch(function () {}); } };
     v.onloadeddata = function () { stopSpin(screen); };
     v.onerror = function () { if (playing === key && v.getAttribute("src")) message(screen, "Stream এখন পাওয়া যাচ্ছে না।"); };
-    var start = function () { var p = v.play(); if (p) p.catch(function () {}); };
+    var start = function () { var p = v.play(); if (p) p.catch(function () { needTap(); v.play().catch(function () {}); }); };
     if (src.type === "video" || v.canPlayType("application/vnd.apple.mpegurl")) { v.src = src.url; return start(); }
     loadHlsLib(function () {
       if (playing !== key || !v.isConnected) return;
@@ -315,10 +436,14 @@
     if (k >= "1" && k <= "9" && channels[k - 1]) select(channels[k - 1].id);
     else if (k === "f") fullscreen();
     else if (k === "s") toggleSchedule();
+    else if (k === "m") root.querySelector('[data-act="mute"]').click();
+    else if (k === "arrowup" || k === "arrowdown") { e.preventDefault(); var nv = volume + (k === "arrowup" ? 10 : -10); setSound(nv, nv <= 0); }
     else if (k === "arrowright" && e.target.tagName !== "VIDEO") step(1);
     else if (k === "arrowleft" && e.target.tagName !== "VIDEO") step(-1);
     else if (k === "escape") root.querySelector(".abtv-box").classList.remove("pseudo");
   });
+
+  try { var saved = localStorage.getItem("abtv-volume"); if (saved !== null && saved !== "") volume = Number(saved) || 100; } catch (e) {}
 
   window.abLiveTv = {
     show: function (content) {
@@ -327,13 +452,14 @@
       root = el("section", "abtv");
       root.innerHTML = '<div class="abtv-head">' + btn("back", "Back", "abtv-back") + '<h1><span class="abtv-dot"></span>Live TV</h1><span class="abtv-count"></span></div>' +
         '<div class="abtv-layout"><div>' +
-        '<div class="abtv-frame"><div class="abtv-box"><div class="abtv-screen"><div class="abtv-osd"><em></em><span></span></div><div class="abtv-logo"><i>AB</i><b>PLAYULTRA</b></div></div>' +
+        '<div class="abtv-frame"><div class="abtv-box"><div class="abtv-screen"><div class="abtv-osd"><em></em><span></span></div><button type="button" class="abtv-unmute" data-act="unmute" hidden>🔊 সাউন্ড চালু করুন</button><div class="abtv-logo"><i>AB</i><b>PLAYULTRA</b></div></div>' +
         '<div class="abtv-bar">' + btn("prev", "Previous channel") + '<div class="abtv-list"></div>' + btn("next", "Next channel") +
-        btn("reload", "Reload") + btn("schedule", "Schedule") + btn("full", "Fullscreen") + '</div></div></div>' +
+        '<div class="abtv-sound">' + btn("mute", "Mute") + '<input type="range" class="abtv-vol" min="0" max="100" value="100" aria-label="Volume"></div>' + btn("reload", "Reload") + btn("schedule", "Schedule") + btn("full", "Fullscreen") + '</div></div></div>' +
         '<div class="abtv-info"><div class="abtv-thumb"></div><div class="abtv-meta"><span class="abtv-live">● LIVE</span><strong></strong><small></small></div>' + btn("share", "Share") + '</div>' +
         '<div class="abtv-sch"></div></div>' +
         '<aside class="abtv-side"><input type="search" class="abtv-search" placeholder="🔎 Channel খুঁজুন…" aria-label="Search channels"><div class="abtv-rows"></div><div class="abtv-none" hidden>কোনো channel পাওয়া যায়নি।</div></aside></div>';
       root.querySelector(".abtv-search").addEventListener("input", filter);
+      root.querySelector(".abtv-vol").addEventListener("input", function (e) { setSound(Number(e.target.value), Number(e.target.value) === 0); });
       root.addEventListener("click", function (e) {
         var b = e.target.closest("button");
         if (!b) return;
@@ -345,6 +471,8 @@
         else if (act === "next") step(1);
         else if (act === "reload") { destroyMedia(); select(current); }
         else if (act === "share") share();
+        else if (act === "mute") { if (muted || volume === 0) setSound(volume || 100, false); else setSound(volume, true); }
+        else if (act === "unmute") setSound(volume || 100, false);
         else if (b.getAttribute("data-ch")) {
           select(b.getAttribute("data-ch"));
           if (b.classList.contains("abtv-row") && window.innerWidth <= 960) root.querySelector(".abtv-frame").scrollIntoView({ behavior: "smooth", block: "nearest" });
