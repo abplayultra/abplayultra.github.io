@@ -23,7 +23,7 @@
 .abtv-box{position:relative;display:flex;flex-direction:column;background:#0b0e15;border-radius:18px;overflow:hidden;color:#fff}
 .abtv-screen{position:relative;aspect-ratio:16/9;width:100%;background:#000}
 .abtv-screen iframe,.abtv-screen video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.abtv-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#c8cdd3;font-size:14px}
+.abtv-msg{position:absolute;inset:0;z-index:2;background:#000;display:grid;place-items:center;text-align:center;padding:20px;color:#c8cdd3;font-size:14px}
 .abtv-spin{position:absolute;inset:0;background:#000;pointer-events:none;z-index:1;overflow:hidden}
 .abtv-poster{position:absolute;inset:-24px;background:center/cover no-repeat;filter:blur(14px) brightness(.45)}
 .abtv-mark{position:absolute;left:0;right:0;top:calc(50% - 72px);display:flex;justify-content:center;align-items:baseline;gap:4px;font-size:28px;font-weight:900;line-height:1}
@@ -245,7 +245,9 @@
   }
   function message(screen, text) {
     stopSpin(screen);
-    screen.insertBefore(el("div", "abtv-msg", text), screen.firstChild);
+    var old = screen.querySelector(".abtv-msg");
+    if (old) old.remove();
+    screen.insertBefore(el("div", "abtv-msg", text), screen.querySelector(".abtv-logo"));
   }
   function loadHlsLib(done) {
     if (window.Hls) return done();
@@ -326,19 +328,46 @@
     v.onloadedmetadata = function () { if (isFinite(v.duration) && v.duration > 0) v.currentTime = clockPosition(v.duration); };
     v.onpause = function () { if (playing === key && v.isConnected && !v.ended) { var p = v.play(); if (p) p.catch(function () {}); } };
     v.onloadeddata = function () { stopSpin(screen); };
-    v.onerror = function () { if (playing === key && v.getAttribute("src")) message(screen, "Stream এখন পাওয়া যাচ্ছে না।"); };
-    var start = function () { var p = v.play(); if (p) p.catch(function () { needTap(); v.play().catch(function () {}); }); };
-    if (src.type === "video" || v.canPlayType("application/vnd.apple.mpegurl")) { v.src = src.url; return start(); }
+    function fail(reason) {
+      if (playing !== key) return;
+      destroyMedia();
+      v.remove();
+      message(screen, "ভিডিও চালু হচ্ছে না (" + reason + ")। Link টা ঠিক আছে কিনা দেখে Reload চাপুন।");
+    }
+    var start = function () {
+      var p = v.play();
+      if (p) p.catch(function (e) {
+        if (!e || e.name !== "NotAllowedError") return;
+        needTap();
+        v.play().catch(function () {});
+      });
+    };
+    var native = function () {
+      v.onerror = function () { if (v.getAttribute("src")) fail("browser error " + (v.error ? v.error.code : "")); };
+      v.src = src.url;
+      start();
+    };
+    // Give up with a visible message if no picture has arrived.
+    soundTimer = setTimeout(function () { if (playing === key && v.readyState < 2) fail("সময় শেষ"); }, 20000);
+    if (src.type === "video") return native();
+    // hls.js is used wherever it works; the built-in HLS player is only the fallback (iPhone).
     loadHlsLib(function () {
       if (playing !== key || !v.isConnected) return;
-      if (!window.Hls || !window.Hls.isSupported()) return message(screen, "এই browser এ stream চালানো যাচ্ছে না।");
+      if (!window.Hls || !window.Hls.isSupported()) {
+        if (v.canPlayType("application/vnd.apple.mpegurl")) return native();
+        return fail("এই browser support করে না");
+      }
+      var tries = 0;
       hls = new window.Hls();
       hls.on(window.Hls.Events.ERROR, function (e, data) {
-        if (data.fatal) { destroyMedia(); v.remove(); message(screen, "Stream এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।"); }
+        if (!data.fatal) return;
+        if (tries++ < 2 && data.type === window.Hls.ErrorTypes.MEDIA_ERROR) return hls.recoverMediaError();
+        var code = data.response && data.response.code;
+        fail(code ? "server " + code : data.details);
       });
+      hls.on(window.Hls.Events.MANIFEST_PARSED, start);
       hls.loadSource(src.url);
       hls.attachMedia(v);
-      start();
     });
   }
 
