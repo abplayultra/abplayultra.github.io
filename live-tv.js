@@ -4,7 +4,7 @@
  */
 (function () {
   "use strict";
-  var all = [], yt = null, media = null, coverTimer = 0, soundTimer = 0, volume = 100, muted = false, osdTimer = 0, channels = [], loaded = false, failed = false, current = null, root = null, hls = null, playing = "";
+  var since = 0, shown = "", all = [], yt = null, media = null, coverTimer = 0, soundTimer = 0, volume = 100, muted = false, osdTimer = 0, channels = [], loaded = false, failed = false, current = null, root = null, hls = null, playing = "";
 
   var CSS = `
 .abtv{--tv:#ff2d55;--tv2:#8b5cf6;--line:#ffffff17;max-width:1320px;margin:0 auto;padding:16px 16px 96px;color:var(--text,inherit)}
@@ -58,7 +58,13 @@
 .abtv-meta{flex:1;min-width:0}.abtv-meta strong,.abtv-meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .abtv-meta strong{font-size:16px;margin-top:6px}.abtv-meta small{font-size:12px;color:#94a3b8;margin-top:3px}
 .abtv-live{display:inline-block;background:var(--tv);border-radius:5px;padding:3px 7px;font-size:10px;font-weight:900;letter-spacing:.8px}
-.abtv-sch{display:none;margin-top:12px;padding:15px 17px;white-space:pre-line;font-size:13px;line-height:1.9}
+.abtv-sch{display:none;margin-top:12px;padding:15px 17px;white-space:pre-line;font-size:13px;line-height:1.6}
+.abtv-sch h3{margin:0 0 6px;font-size:15px}.abtv-day{font-size:11px;font-weight:900;color:#94a3b8;margin:12px 0 4px}
+.abtv-prog{display:flex;align-items:center;gap:13px;padding:10px 12px;margin-top:6px;border-radius:12px;background:#ffffff08;border:1px solid transparent}
+.abtv-prog time{flex:none;width:138px;font-size:12px;font-weight:800;color:#cbd5e1}
+.abtv-prog .abtv-meta strong{margin:0;font-size:14px;white-space:normal}.abtv-prog .abtv-meta small{margin:0}
+.abtv-prog.on{background:#ff2d551f;border-color:#ff2d5573}.abtv-prog.on small{color:var(--tv);font-weight:900}
+.abtv-track{display:block;height:4px;margin-top:6px;border-radius:4px;background:#ffffff1f;overflow:hidden}.abtv-track i{display:block;height:100%;background:var(--tv)}
 .abtv-sch.open{display:block}
 .abtv-side{padding:10px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 160px);min-height:320px}
 .abtv-search{width:100%;font:inherit;font-size:13px;color:#fff;background:#080b12;border:1px solid var(--line);border-radius:11px;padding:11px 13px}
@@ -81,7 +87,7 @@
 .abtv-box.pseudo{position:fixed;inset:0;z-index:999999}
 .abtv-frame.pseudo-on{background:none;box-shadow:none}
 @media(max-width:960px){.abtv-layout{grid-template-columns:minmax(0,1fr)}.abtv-side{max-height:none;min-height:0}.abtv-rows{overflow:visible}}
-@media(max-width:640px){.abtv{padding:10px 8px 92px}.abtv-head h1{font-size:19px}.abtv-frame{border-radius:16px}.abtv-box{border-radius:14px}
+@media(max-width:640px){.abtv-prog{gap:9px;padding:9px}.abtv-prog time{width:78px;line-height:1.4}.abtv{padding:10px 8px 92px}.abtv-head h1{font-size:19px}.abtv-frame{border-radius:16px}.abtv-box{border-radius:14px}
 .abtv-logo{font-size:12px;top:7px;right:7px;padding:4px 7px}.abtv-logo b{font-size:7px}.abtv-osd{left:7px;top:7px;padding:5px 10px 5px 5px}.abtv-osd em{min-width:28px;height:28px;font-size:13px}.abtv-osd span{font-size:12px}
 .abtv-bar{flex-wrap:wrap;justify-content:center;gap:7px;padding:9px}.abtv-list{order:-1;flex:0 0 100%}.abtv .abtv-bar .abtv-ico{flex:1}.abtv-sound{order:2;flex:0 0 100%}.abtv .abtv-sound .abtv-ico{flex:0 0 52px}.abtv-vol{flex:1}.abtv-info>.abtv-thumb{width:82px}.abtv-meta strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.abtv-dot,.abtv-eq i{animation:none}.abtv-eq i{height:10px}}
@@ -128,6 +134,7 @@
     }
     if (/\.m3u8$/i.test(u.pathname)) return { type: "hls", url: u.href };
     if (/\.(mp4|webm)$/i.test(u.pathname)) return { type: "video", url: u.href };
+    if (host === "player.vimeo.com") { u.searchParams.set("autoplay", "1"); u.searchParams.set("controls", "0"); }
     return { type: "frame", url: u.href };
   }
 
@@ -161,7 +168,7 @@
     root.querySelector(".abtv-unmute").hidden = false;
   }
   // A recorded video behaves like a TV channel: everyone joins at the clock position.
-  function clockPosition(duration) { return (Date.now() / 1000) % duration; }
+  function clockPosition(duration) { return Math.max(0, Date.now() / 1000 - since) % duration; }
 
   function loadYouTubeApi(done) {
     if (window.YT && window.YT.Player) return done();
@@ -255,11 +262,12 @@
   }
   function play(ch) {
     var screen = root.querySelector(".abtv-screen"), logo = screen.querySelector(".abtv-logo");
-    var src = source(ch.url), key = ch.id + "|" + ch.url;
+    var src = source(ch.url), key = ch.id + "|" + ch.url + "|" + (ch.since || 0);
     if (key === playing) return;
     destroyMedia();
     resetScreen();
     playing = key;
+    since = ch.since || 0;
     if (!src) return message(screen, "এই channel এর player URL ঠিক নেই।");
     var cover = el("div", "abtv-spin"), poster = el("div", "abtv-poster");
     if (imageOf(ch)) poster.style.backgroundImage = 'url("' + imageOf(ch).replace(/"/g, "%22") + '")';
@@ -349,6 +357,57 @@
     box.scrollLeft = node.offsetLeft - box.offsetLeft - box.clientWidth / 2 + node.offsetWidth / 2;
     if (box.scrollHeight > box.clientHeight) box.scrollTop = node.offsetTop - box.clientHeight / 2 + node.offsetHeight / 2;
   }
+  function programsOf(c) {
+    var p = c.programs || [];
+    return (Array.isArray(p) ? p : Object.keys(p).map(function (k) { return p[k]; }))
+      .filter(function (x) { return x && x.title && x.start && x.end; })
+      .sort(function (a, b) { return a.start - b.start; });
+  }
+  function clockText(ms) { return new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
+  function dayText(ms) {
+    var d = new Date(ms).toDateString();
+    if (d === new Date().toDateString()) return "আজ";
+    if (d === new Date(Date.now() + 86400000).toDateString()) return "আগামীকাল";
+    return new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  }
+  function waitText(ms) {
+    var m = Math.max(1, Math.ceil((ms - Date.now()) / 60000));
+    if (m < 60) return m + " মিনিট পর";
+    if (m < 1440) return Math.floor(m / 60) + " ঘণ্টা" + (m % 60 ? " " + (m % 60) + " মিনিট" : "") + " পর";
+    return Math.floor(m / 1440) + " দিন পর";
+  }
+  function showSchedule() {
+    if (!root || !root.isConnected) return;
+    var box = root.querySelector(".abtv-sch"), ch = channels.filter(function (c) { return c.id === current; })[0];
+    if (!ch) return;
+    var now = Date.now(), list = programsOf(ch).filter(function (p) { return p.end > now; });
+    var rows = list.map(function (p) {
+      var on = p.start <= now;
+      return { day: dayText(p.start), time: clockText(p.start) + " – " + clockText(p.end), title: p.title, note: on ? "● এখন চলছে" : waitText(p.start), on: on, width: on ? Math.round((now - p.start) / (p.end - p.start) * 100) : 0 };
+    });
+    var stamp = ch.id + JSON.stringify(rows) + (ch.schedule || "");
+    if (stamp === shown && box.firstChild) return;
+    shown = stamp;
+    box.textContent = "";
+    box.appendChild(el("h3", "", "📅 " + ch.name + " — Schedule"));
+    if (!rows.length) return box.appendChild(el("div", "abtv-none", ch.schedule || "এখন কোনো schedule নেই।"));
+    var day = "";
+    rows.forEach(function (r) {
+      if (r.day !== day) box.appendChild(el("div", "abtv-day", day = r.day));
+      var item = el("div", "abtv-prog" + (r.on ? " on" : "")), text = el("div", "abtv-meta");
+      item.appendChild(el("time", "", r.time));
+      text.appendChild(el("strong", "", r.title));
+      text.appendChild(el("small", "", r.note));
+      if (r.on) {
+        var bar = el("span", "abtv-track"), fill = el("i");
+        fill.style.width = r.width + "%";
+        bar.appendChild(fill);
+        text.appendChild(bar);
+      }
+      item.appendChild(text);
+      box.appendChild(item);
+    });
+  }
   function select(id) {
     var ch = channels.filter(function (c) { return c.id === id; })[0] || channels[0];
     if (!ch) return;
@@ -359,7 +418,13 @@
     info.querySelector("strong").textContent = ch.name;
     info.querySelector("small").textContent = ch.title || "Live streaming";
     paint(info.querySelector(".abtv-thumb"), ch);
-    root.querySelector(".abtv-sch").textContent = ch.schedule || "এই channel এর কোনো schedule দেওয়া হয়নি।";
+    if (changed) {
+      var open = programsOf(ch).some(function (p) { return p.end > Date.now(); });
+      root.querySelector(".abtv-sch").classList.toggle("open", open);
+      root.querySelector('[data-act="schedule"]').classList.toggle("on", open);
+    }
+    shown = "";
+    showSchedule();
     Array.prototype.forEach.call(root.querySelectorAll("[data-ch]"), function (b) {
       var on = b.getAttribute("data-ch") === ch.id;
       b.classList.toggle("active", on);
@@ -524,13 +589,18 @@
   document.head.appendChild(style);
 
   // A channel leaves the site the moment its end time passes.
+  // While a scheduled program is running it replaces the channel's usual video and title.
   function active() {
-    return all.filter(function (c) { return !c.endAt || c.endAt > Date.now(); });
+    var now = Date.now();
+    return all.filter(function (c) { return !c.endAt || c.endAt > now; }).map(function (c) {
+      var p = programsOf(c).filter(function (x) { return x.start <= now && now < x.end; }).pop();
+      return p ? Object.assign({}, c, { url: p.url || c.url, title: p.title, since: p.start / 1000 }) : c;
+    });
   }
-  function ids(list) { return list.map(function (c) { return c.id; }).join(); }
+  function ids(list) { return list.map(function (c) { return [c.id, c.url, c.title, c.since || 0].join("|"); }).join(); }
   setInterval(function () {
     var next = active();
-    if (ids(next) === ids(channels)) return;
+    if (ids(next) === ids(channels)) { showSchedule(); return; }
     channels = next;
     draw();
   }, 5000);
