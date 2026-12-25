@@ -4,7 +4,7 @@
  */
 (function () {
   "use strict";
-  var yt = null, media = null, coverTimer = 0, soundTimer = 0, volume = 100, muted = false, osdTimer = 0, channels = [], loaded = false, failed = false, current = null, root = null, hls = null, playing = "";
+  var all = [], yt = null, media = null, coverTimer = 0, soundTimer = 0, volume = 100, muted = false, osdTimer = 0, channels = [], loaded = false, failed = false, current = null, root = null, hls = null, playing = "";
 
   var CSS = `
 .abtv{--tv:#ff2d55;--tv2:#8b5cf6;--line:#ffffff17;max-width:1320px;margin:0 auto;padding:16px 16px 96px;color:var(--text,inherit)}
@@ -24,10 +24,15 @@
 .abtv-screen{position:relative;aspect-ratio:16/9;width:100%;background:#000}
 .abtv-screen iframe,.abtv-screen video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .abtv-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#c8cdd3;font-size:14px}
-.abtv-spin{position:absolute;inset:0;background:#000;pointer-events:none;z-index:1}
+.abtv-spin{position:absolute;inset:0;background:#000;pointer-events:none;z-index:1;overflow:hidden}
+.abtv-poster{position:absolute;inset:-24px;background:center/cover no-repeat;filter:blur(14px) brightness(.45)}
+.abtv-mark{position:absolute;left:0;right:0;top:calc(50% - 72px);display:flex;justify-content:center;align-items:baseline;gap:4px;font-size:28px;font-weight:900;line-height:1}
+.abtv-mark i{font-style:normal;color:#19b5ff}.abtv-mark b{font-size:13px;letter-spacing:3px;color:#fff}
 .abtv-spin:after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;border:3px solid #ffffff26;border-top-color:var(--tv);animation:abtvSpin .8s linear infinite}
 .abtv-shield{position:absolute;inset:0;z-index:1;-webkit-touch-callout:none;user-select:none}
-.abtv-screen iframe{pointer-events:auto}
+.abtv-screen{container-type:size;overflow:hidden}
+.abtv-crop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;width:min(100cqw,177.78cqh);height:min(100cqh,56.25cqw);overflow:hidden}
+.abtv-screen .abtv-crop iframe{top:-120px;height:calc(100% + 240px)}
 .abtv .abtv-unmute{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;background:var(--tv);border:0;padding:11px 20px;font-weight:800;white-space:nowrap}
 .abtv [hidden]{display:none!important}
 .abtv-sound{display:flex;align-items:center;gap:8px;flex:none}
@@ -168,8 +173,20 @@
     s.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(s);
   }
-  function startYouTube(frame, src, key, screen) {
+  function startYouTube(frame, src, key, screen, joined) {
     var started = false;
+    function begin(player) {
+      if (started) return;
+      started = true;
+      var data = player.getVideoData ? player.getVideoData() : {};
+      var duration = player.getDuration();
+      if (!src.live && !src.list && !data.isLive && duration > 0) {
+        if (!joined) player.seekTo(clockPosition(duration), true);
+        try { localStorage.setItem("abtv-dur-" + src.yt, duration); } catch (e) {}
+      }
+      coverTimer = setTimeout(function () { stopSpin(screen); }, 400);
+    }
+    var safety = setTimeout(function () { if (playing === key) stopSpin(screen); }, 7000);
     loadYouTubeApi(function () {
       if (playing !== key || !frame.isConnected) return;
       var player = new window.YT.Player(frame, {
@@ -179,6 +196,7 @@
             yt = player;
             applySound();
             player.playVideo();
+            if (player.getPlayerState && player.getPlayerState() === 1) begin(player);
             soundTimer = setTimeout(function () {
               if (playing === key && !started) { needTap(); player.playVideo(); }
             }, 2500);
@@ -186,13 +204,8 @@
           onStateChange: function (e) {
             if (playing !== key) return;
             var S = window.YT.PlayerState;
-            if (e.data === S.PLAYING && !started) {
-              started = true;
-              var data = player.getVideoData ? player.getVideoData() : {};
-              var duration = player.getDuration();
-              if (!src.live && !src.list && !data.isLive && duration > 0) player.seekTo(clockPosition(duration), true);
-              // Keep YouTube's opening title bar covered for a moment.
-              coverTimer = setTimeout(function () { stopSpin(screen); }, 3000);
+            if (e.data === S.PLAYING) {
+              begin(player);
             } else if (e.data === S.PAUSED) {
               player.playVideo();
             } else if (e.data === S.ENDED) {
@@ -248,7 +261,12 @@
     resetScreen();
     playing = key;
     if (!src) return message(screen, "এই channel এর player URL ঠিক নেই।");
-    var cover = el("div", "abtv-spin");
+    var cover = el("div", "abtv-spin"), poster = el("div", "abtv-poster");
+    if (imageOf(ch)) poster.style.backgroundImage = 'url("' + imageOf(ch).replace(/"/g, "%22") + '")';
+    cover.appendChild(poster);
+    var mark = el("div", "abtv-mark");
+    mark.innerHTML = "<i>AB</i><b>PLAYULTRA</b>";
+    cover.appendChild(mark);
     screen.insertBefore(cover, logo);
     var locked = src.type !== "frame";
     root.querySelector(".abtv-sound").hidden = !locked;
@@ -260,16 +278,22 @@
       screen.insertBefore(shield, logo);
     }
     if (src.type === "youtube") {
-      var y = el("iframe");
+      var tapped = !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
+      var saved = 0;
+      try { saved = Number(localStorage.getItem("abtv-dur-" + src.yt)) || 0; } catch (e) {}
+      var joined = !src.live && saved > 0;
+      var crop = el("div", "abtv-crop"), y = el("iframe");
       y.allow = "autoplay; encrypted-media";
       y.referrerPolicy = "strict-origin-when-cross-origin";
       y.title = ch.name;
       y.tabIndex = -1;
-      y.src = src.url;
-      screen.insertBefore(y, screen.firstChild);
-      muted = false;
+      y.src = src.url + (tapped ? "" : "&mute=1") + (joined ? "&start=" + Math.floor(clockPosition(saved)) : "");
+      crop.appendChild(y);
+      screen.insertBefore(crop, screen.firstChild);
+      muted = !tapped;
       soundUi();
-      return startYouTube(y, src, key, screen);
+      root.querySelector(".abtv-unmute").hidden = tapped;
+      return startYouTube(y, src, key, screen, joined);
     }
     if (src.type === "frame") {
       var f = el("iframe");
@@ -458,6 +482,7 @@
         '<div class="abtv-info"><div class="abtv-thumb"></div><div class="abtv-meta"><span class="abtv-live">● LIVE</span><strong></strong><small></small></div>' + btn("share", "Share") + '</div>' +
         '<div class="abtv-sch"></div></div>' +
         '<aside class="abtv-side"><input type="search" class="abtv-search" placeholder="🔎 Channel খুঁজুন…" aria-label="Search channels"><div class="abtv-rows"></div><div class="abtv-none" hidden>কোনো channel পাওয়া যায়নি।</div></aside></div>';
+      loadYouTubeApi(function () {});
       root.querySelector(".abtv-search").addEventListener("input", filter);
       root.querySelector(".abtv-vol").addEventListener("input", function (e) { setSound(Number(e.target.value), Number(e.target.value) === 0); });
       root.addEventListener("click", function (e) {
@@ -498,13 +523,41 @@
   style.textContent = CSS;
   document.head.appendChild(style);
 
-  window.db.ref("settings/liveTv").on("value", function (snap) {
-    var v = snap.val() || {};
-    channels = Object.keys(v).map(function (id) { return Object.assign({ id: id }, v[id]); })
+  // A channel leaves the site the moment its end time passes.
+  function active() {
+    return all.filter(function (c) { return !c.endAt || c.endAt > Date.now(); });
+  }
+  function ids(list) { return list.map(function (c) { return c.id; }).join(); }
+  setInterval(function () {
+    var next = active();
+    if (ids(next) === ids(channels)) return;
+    channels = next;
+    draw();
+  }, 5000);
+
+  var live = false;
+  function receive(v) {
+    all = Object.keys(v).map(function (id) { return Object.assign({ id: id }, v[id]); })
       .filter(function (c) { return c && c.enabled !== false && c.name && c.url; })
       .sort(function (a, b) { return (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name)); });
+    channels = active();
     loaded = true;
     failed = false;
+    try { localStorage.setItem("abtv-channels", JSON.stringify(v)); } catch (e) {}
     draw();
+  }
+  try {
+    var cached = JSON.parse(localStorage.getItem("abtv-channels") || "null");
+    if (cached && Object.keys(cached).length) receive(cached);
+  } catch (e) {}
+  if (window.animeBoxSupabase) {
+    // Only the channel list, instead of waiting for the whole site's data.
+    Promise.resolve(window.animeBoxSupabase.from("animebox_state").select("tv:data->settings->liveTv").eq("id", 1).maybeSingle())
+      .then(function (r) { if (!live && r && !r.error && r.data) receive(r.data.tv || {}); })
+      .catch(function () {});
+  }
+  window.db.ref("settings/liveTv").on("value", function (snap) {
+    live = true;
+    receive(snap.val() || {});
   }, function () { failed = true; draw(); });
 })();
